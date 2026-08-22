@@ -1,0 +1,32 @@
+
+This class will kick off all the other process.
+The render will have its own thread that reads from a snapshot of the simulation.
+The input and player choices will have its own thread.
+The game simulation will have its own thread that adjusts the game state.
+The ghost simulation doesn't need its own thread, but it will need to take in the game state and pass out the
+    in-run and out-run resources, as well as the ending game state
+
+Game loop:
+    Start a run
+        enter boss fight paused
+        select options (or willingly exit the run)
+        simulate fight
+            on death the run exits but any ghost time is preserved
+        on win make a reward selection
+        hoard rounds begin (can be watched as long as desired)
+        at any time during the hoard rounds you can skip to the next boss fight
+            and the remaining get added as ghost time
+    Lobby
+        Ghost List
+            shows time remaining and resources available at the end
+            also shows statistics for that run
+        Characters
+            unlock new characters
+            see time until rebirth for ghosted characters
+        Upgrades
+            use out of run resources to improve future runs
+        Save game
+        Load game 
+            the game file is effectively a list of runs, characters unlocked, and upgrades purchased
+                fun coincidence of this, you can save the game and even if it gets 
+                loaded up on a different device the ghost time will still have progressed
