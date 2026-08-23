@@ -28,6 +28,7 @@ RunScreen::enum{
 RunState :: struct {
     screenView: RunScreen
 }
+
 state := GameState{}
 
 main :: proc() {
@@ -41,6 +42,7 @@ init :: proc() {
 }
 step :: proc() -> bool {
 	if !k2.update() do return false
+    k2.clear(k2.LIGHT_BLUE)
 	switch state.screenView {
 	case .lobby:
 		renderLobby()
@@ -49,14 +51,13 @@ step :: proc() -> bool {
 	case .characters:
 	case .upgrades:
 	}
+    k2.present()
 	return true
 }
 shutdown :: proc() {
 	k2.shutdown()
 }
-toggleHL1 := false
 renderLobby :: proc() {
-	k2.clear(k2.LIGHT_BLUE)
 	startUI(state.ui)
 	beginLayout(state.ui,.vertical, {.center_Horiz, .center_Vert}, {}, k2.get_screen_size())
 	#partial switch doButton(state.ui,"Start Run", 18, [2]f32{3, 3}) {
@@ -75,7 +76,6 @@ renderLobby :: proc() {
 	endLayout(state.ui,)
 	drawUI(state.ui,)
 	// k2.draw_text(fmt.tprintf("%v", k2.get_mouse_position()), {100, 100}, 14, k2.DARK_GREEN)
-	k2.present()
 }
 
 renderRun :: proc() {
@@ -90,5 +90,11 @@ renderRun :: proc() {
 }
 
 renderCharacterSelection::proc(){
-
+    startUI(state.ui)
+    beginLayout(state.ui,.grid,{.scroll_Vert},{50,50},k2.get_screen_size()-{50,50})
+    for i in 0..<200{
+        #partial switch doButton(state.ui,fmt.tprintf("Character\n    %v",i),18){}
+    }
+    endLayout(state.ui,k2.get_mouse_wheel_delta()*4)
+    drawUI(state.ui)
 }
