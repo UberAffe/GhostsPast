@@ -7,26 +7,27 @@ The ghost simulation doesn't need its own thread, but it will need to take in th
     in-run and out-run resources, as well as the ending game state
 
 Game loop:
-    Start a run
-        enter boss fight paused
-        select options (or willingly exit the run)
-        simulate fight
-            on death the run exits but any ghost time is preserved
-        on win make a reward selection
-        hoard rounds begin (can be watched as long as desired)
-        at any time during the hoard rounds you can skip to the next boss fight
-            and the remaining get added as ghost time
-    Lobby
-        Ghost List
-            shows time remaining and resources available at the end
-            also shows statistics for that run
-        Characters
-            unlock new characters
-            see time until rebirth for ghosted characters
-        Upgrades
-            use out of run resources to improve future runs
-        Save game
-        Load game 
-            the game file is effectively a list of runs, characters unlocked, and upgrades purchased
-                fun coincidence of this, you can save the game and even if it gets 
-                loaded up on a different device the ghost time will still have progressed
+-    Start a run
+-        select characters
+-        enter boss fight paused
+-        select options (or willingly exit the run)
+-        simulate fight
+-            on death the run exits but any ghost time is preserved
+-        on win make a reward selection
+-        hoard rounds begin (can be watched as long as desired)
+-        at any time during the hoard rounds you can skip to the next boss fight
+-            and the remaining get added as ghost time
+-    Lobby
+-        Ghost List(run history)
+-            shows time remaining and resources available at the end
+-            also shows statistics for that run
+-        Characters
+-            unlock new characters
+-            see time until rebirth for ghosted characters
+-        Upgrades
+-            use out of run resources to improve future runs
+-        Save game
+-        Load game 
+-            the game file is effectively a list of runs, characters unlocked, and upgrades purchased
+-                fun coincidence of this, you can save the game and even if it gets 
+-                loaded up on a different device the ghost time will still have progressed

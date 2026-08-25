@@ -51,7 +51,7 @@ beginLayout :: proc(
 		0,
 	}
 	append(&uistate.activeLayouts, layout)
-
+    append(&uistate.layoutIDs,layout.id)
 }
 hotBelongsToLayout :: proc(uistate: ^UIState, layout: ^Layout) -> bool {
 	for e in layout.elementIDs {
@@ -79,13 +79,14 @@ drawLayout :: proc(uistate: ^UIState, element: ^UIElement) {
 		shiftBy := idealStartY - layout.usedRect.y
 		shiftY(uistate, layout, shiftBy)
 	}
+    //TODO: I still need to figure out how to remove elements that are outside of the layout range.
 	if .scroll_Horiz in layout.options {
 		shiftX(uistate, layout, uistate.scrollProgress[layout.id])
 	}
 	if .scroll_Vert in layout.options {
 		shiftY(uistate, layout, uistate.scrollProgress[layout.id])
 	}
-	k2.draw_rect(layout.usedRect, layout.color)
+	k2.draw_rect(layout.rect, layout.color)
 }
 shiftX :: proc(uistate: ^UIState, layout: ^Layout, shiftBy: f32) {
 	layout.usedRect.x += shiftBy
