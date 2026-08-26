@@ -28,26 +28,20 @@ RunScreen::enum{
 
 RunState :: struct {
     screenView: RunScreen,
-    characters: [dynamic;20]Character,
+    characters: [dynamic;10]Character,
+    stats: []FighterStats,
     ghostRewards: [dynamic]GhostReward,
     bossFights: [dynamic]^BossFight,
+    
 }
 
 BossFight::struct{
-    boss: Boss,
-    boons: [dynamic;5]Boon,
+    boss: []FighterStats,
+    boons: []Boon,
     chosen: int,
-    characterAdvancements: [dynamic]CharacterAdvancement
+    characterAdvancements: []CharacterAdvancement
 }
 
-Boss::struct{
-    name: string,
-    hpMax: f32,
-    hpCurrent:f32,
-    attacks: [dynamic;20]Attack,
-    cooldown: f32,
-    soonestNext: f32,
-}
 
 Attack::struct{
     name: string,
@@ -187,13 +181,4 @@ renderRunComplete::proc(){}
 prepareForRun::proc(){
     clear(&state.run.characters)
     state.run.screenView=.selectCharacters
-}
-
-generateNextBossFight::proc(allocator:=context.allocator){
-    bf:=new(BossFight,allocator)
-    append(&state.run.bossFights, bf)
-    numFights:=f32(len(state.run.bossFights))
-    min:=5*numFights*numFights
-    max:=max(math.pow(f32(8),numFights),min*2)
-    scale:=rand.float32_range(min,max)
 }

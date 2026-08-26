@@ -15,10 +15,11 @@ Character :: struct {
 	headshot:    string,
 }
 FighterStats :: struct {
+	name:          string,
 	maxHealth:     f32,
 	currentHealth: f32,
 	nextAttack:    f32,
-	attacks:       [dynamic;30]Attack,
+	attacks:       [dynamic; 30]Action,
 }
 characters := []Character {
 	{"Aara", {.unlocked}, "Storm Wing", "Aara.png", ""},
@@ -38,20 +39,20 @@ getCharBaseLine :: proc {
 _getCharBaseline :: proc(name: string) -> FighterStats {
 	switch name {
 	case "Aara":
-		//                  mhp,chp,firstattack, attacks: name,damage,targets,cd,soonestNext
-		return FighterStats{12, 12, 2, {{"Talon strike", 3.5, 1, 6}}}
+		//                mhp,chp,firstattack, attacks: name,damage,targets,cd
+		return FighterStats{"Aara",12, 12, 2, {}}
 	case "Alviro":
-		return FighterStats{10,10,3,{{"Fire bolt",5,1,7},{"Claw slash",2,1,6}}}
+		return FighterStats{"Alviro",10, 10, 3, {}}
 	case "Arrot":
-		return FighterStats{16,16,4.5,{{"Smash",4,1,6.5}}}
+		return FighterStats{"Arrot",16, 16, 4.5, {}}
 	case "Corben":
-		return FighterStats{14,14,2.5,{{"Dancing cut",3.5,1,6}}}
+		return FighterStats{"Corben",14, 14, 2.5, {}}
 	case "Cypress":
-		return FighterStats{16,16,5,{{"Gauntlet punch",5,1,.5},{"Echo punch",1,1,7}}}
+		return FighterStats{"Cypress",16, 16, 5, {}}
 	case "Genasi_Man":
 		return FighterStats{}
 	case "Jakala":
-		return FighterStats{10,10,4,{{"Color spray",2,2,5}}}
+		return FighterStats{"Jakala",10, 10, 4, {}}
 	case "Nathan":
 		return FighterStats{}
 	case "Nepheline":

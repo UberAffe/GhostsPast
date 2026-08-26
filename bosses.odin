@@ -1,0 +1,4 @@
+package ghostspast
+
+BossInfo::struct{}
+
