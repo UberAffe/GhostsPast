@@ -130,18 +130,25 @@ doAction :: proc(
 	ar.endStep = ar.startStep + ar.action.windup + ar.action.recovery
 	//now actually determine the outcomes and apply the effects
 	//using highly simplified logic for now.
+    targets:=1
 	if nextAction.ally {
-		for &c in enemies {
+		for &c, i in enemies {
 			if c.currentHealth > 0 {
 				c.currentHealth -= ar.action.value
+                append(&ar.outcomes,Outcome{Target{i, false},ar.action.value})
 				if c.currentHealth <= 0 do eDeaths += 1
+                targets-=1
+                if targets==0 do break
 			}
 		}
 	} else{
-       for &c in chars {
+       for &c, i in chars {
 			if c.currentHealth > 0 {
 				c.currentHealth -= ar.action.value
+                append(&ar.outcomes,Outcome{Target{i, true},ar.action.value})
 				if c.currentHealth <= 0 do cDeaths += 1
+                targets-=1
+                if targets==0 do break
 			}
 		} 
     }

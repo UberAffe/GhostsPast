@@ -1,7 +1,7 @@
 package ghostspast
 
-import "core:fmt"
 import "base:runtime"
+import "core:fmt"
 import k2 "karl2d"
 
 posF :: [2]f32
@@ -79,7 +79,7 @@ startUI :: proc(uistate: ^UIState) {
 	uistate.chotID = -1
 	uistate.lastID = -1
 	uistate.mpos = k2.get_mouse_position()
-    uistate.tooltip = ""
+	uistate.tooltip = ""
 }
 /**
     This should be called after all ui elements that are desired
@@ -88,34 +88,34 @@ startUI :: proc(uistate: ^UIState) {
     on any rect.xy values until after this function.
 **/
 drawUI :: proc(uistate: ^UIState) {
-    Clip::struct{
-        firstID: int,
-        lastID: int,
-        region: k2.Rect,
-    }
-    clippingRegions:=make([dynamic]Clip)
-    defer delete(clippingRegions)
-    len:=0
-    sRect:Maybe(k2.Rect)
+	Clip :: struct {
+		firstID: int,
+		lastID:  int,
+		region:  k2.Rect,
+	}
+	clippingRegions := make([dynamic]Clip)
+	defer delete(clippingRegions)
+	len := 0
+	sRect: Maybe(k2.Rect)
 	for e in uistate.elements {
-        if len>0{        
-            if clippingRegions[len-1].lastID<e.id{
-                pop(&clippingRegions)
-                len-=1
-                if len>0{
-                    sRect=clippingRegions[len-1].region
-                }else{
-                    sRect=nil
-                }
-            }
-        }
-        lastIncludedID:=_getRightMostNestedIDOf(uistate,e)
-        if lastIncludedID!=e.id{
-            append(&clippingRegions,Clip{e.id,lastIncludedID,e.rect})
-            len+=1
-            sRect=clippingRegions[len-1].region
-        }
-        k2.set_scissor_rect(sRect)
+		if len > 0 {
+			if clippingRegions[len - 1].lastID < e.id {
+				pop(&clippingRegions)
+				len -= 1
+				if len > 0 {
+					sRect = clippingRegions[len - 1].region
+				} else {
+					sRect = nil
+				}
+			}
+		}
+		lastIncludedID := _getRightMostNestedIDOf(uistate, e)
+		if lastIncludedID != e.id {
+			append(&clippingRegions, Clip{e.id, lastIncludedID, e.rect})
+			len += 1
+			sRect = clippingRegions[len - 1].region
+		}
+		k2.set_scissor_rect(sRect)
 		e.draw(uistate, e)
 		// some rectangles change during the draw call
 		// so the check of if the mouse is over that rect needs to happen here
@@ -123,7 +123,7 @@ drawUI :: proc(uistate: ^UIState) {
 			_setHot(uistate, e.id)
 		}
 	}
-    if uistate.tooltip!="" do _drawTooltip(uistate)
+	if uistate.tooltip != "" do _drawTooltip(uistate)
 }
 
 /**
@@ -143,22 +143,21 @@ clearScrolls :: proc(uistate: ^UIState) {
 /**
     These functions should only be called from within other UI operations
 **/
-_getRightMostNestedIDOf::proc(uistate:^UIState,element:^UIElement)->int{
-    id:= element.id
-    for l in uistate.layoutIDs{
-        if l==id{
-			assert(id>=0)
-			assert(l>=0)
-			assert(len((cast(^Layout)element).elementIDs)-1>=0)
-            // fmt.printfln("is this ever reached? %v",id)
-            //this is a layout so get the id of the last direct child
-            id= (cast(^Layout)element).elementIDs[len((cast(^Layout)element).elementIDs)-1]
-            //check if the last direct child is also a layout
-            return _getRightMostNestedIDOf(uistate,uistate.elements[id])
-        }
-    }
-    //this is not a layout.
-    return id
+_getRightMostNestedIDOf :: proc(uistate: ^UIState, element: ^UIElement) -> int {
+	id := element.id
+	for l in uistate.layoutIDs {
+		if l == id {
+			if len((cast(^Layout)element).elementIDs) - 1 >= 0 {
+				// fmt.printfln("is this ever reached? %v",id)
+				//this is a layout so get the id of the last direct child
+				id = (cast(^Layout)element).elementIDs[len((cast(^Layout)element).elementIDs) - 1]
+				//check if the last direct child is also a layout
+				return _getRightMostNestedIDOf(uistate, uistate.elements[id])
+			}
+		}
+	}
+	//this is not a layout, or it is an empty layout.
+	return id
 }
 _getID :: proc(uistate: ^UIState) -> int {
 	uistate.lastID += 1
@@ -200,11 +199,11 @@ _pointInRectF :: proc(point: posF, rect: k2.Rect) -> bool {
 _pointInRectI :: proc(point: posI, rect: k2.Rect) -> bool {
 	return _pointInRectF(cast(posF)point, rect)
 }
-_drawTooltip::proc(uistate:^UIState){
-    fs:f32=14
-    textSize:=k2.measure_text(uistate.tooltip,fs)
-    rect:=k2.Rect{uistate.mpos.x+10,uistate.mpos.y,textSize.x+8,textSize.y+8}
-    k2.draw_rect(rect,k2.BLACK)
-    k2.draw_rect_outline(rect,2,k2.RL_GOLD)
-    k2.draw_text(uistate.tooltip,{rect.x+4,rect.y+4},fs,k2.RL_GOLD)
+_drawTooltip :: proc(uistate: ^UIState) {
+	fs: f32 = 14
+	textSize := k2.measure_text(uistate.tooltip, fs)
+	rect := k2.Rect{uistate.mpos.x + 10, uistate.mpos.y, textSize.x + 8, textSize.y + 8}
+	k2.draw_rect(rect, k2.BLACK)
+	k2.draw_rect_outline(rect, 2, k2.RL_GOLD)
+	k2.draw_text(uistate.tooltip, {rect.x + 4, rect.y + 4}, fs, k2.RL_GOLD)
 }

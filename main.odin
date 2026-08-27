@@ -30,7 +30,7 @@ RunState :: struct {
 	speed:        f32,
 	screenView:   RunScreen,
 	characters:   [dynamic; 10]Character,
-	stats:        []FighterStats,
+	stats:        [dynamic; 10]FighterStats,
 	ghostRewards: [dynamic]GhostReward,
 	bossFights:   [dynamic]BossFight,
 }
@@ -146,6 +146,9 @@ renderCharacterSelection :: proc() {
 	case .active:
 		if len(state.run.characters) > 0 && len(state.run.characters) < 5 {
 			state.run.screenView = .bossFight
+            for c in state.run.characters{
+                append(&state.run.stats,getCharBaseLine(c.name))
+            }
 			startBossFight()
 		}
 	}
@@ -178,7 +181,7 @@ renderCharacterSelection :: proc() {
 
 renderBossPrep :: proc() {}
 renderBossFight :: proc() {
-    fmt.printfln("rendering fight at %v",state.run.timeSteps)
+    // fmt.printfln("rendering fight at %v",state.run.timeSteps)
 	bf := state.run.bossFights[len(state.run.bossFights) - 1]
 	startUI(state.ui)
 	//draw the action feed
@@ -199,7 +202,7 @@ renderBossFight :: proc() {
 					action.endStep >= state.run.timeSteps,
 				),
 				action,
-				state.run.stats,
+				state.run.stats[:],
 				bf.boss,
 			) {}
 		}
@@ -218,13 +221,13 @@ prepareForRun :: proc() {
     clear(&state.run.ghostRewards)
 	state.run.screenView = .selectCharacters
 	state.run.timeSteps = 0
-	state.run.speed = 1
+	state.run.speed = 4
 }
 
 startBossFight::proc(){
     generateNextBossFight()
     bf:=&state.run.bossFights[len(state.run.bossFights)-1]
     bf.sim=new(CombatSim)
-    simulateBossFight(state.run.stats,bf)
+    simulateBossFight(state.run.stats[:],bf)
     fmt.println("simulation Complete")
 }

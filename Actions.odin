@@ -14,7 +14,7 @@ UIAction::struct{
 doActionTLBox::proc(uistate:^UIState,inProgress:bool,action:ActionRecord,chars,enemies:[]FighterStats)-> UIResponseType{
     tlAction:= new(UIAction)
     tlAction.id=_getID(uistate)
-    fmt.printfln("tlID:%v",tlAction.id)
+    // fmt.printfln("tlID:%v",tlAction.id)
     tlAction.rect={0,0,180,180}
     tlAction.draw=drawActionTLBox
     tlAction.color=k2.RED
@@ -26,6 +26,7 @@ doActionTLBox::proc(uistate:^UIState,inProgress:bool,action:ActionRecord,chars,e
     } else{
         tlAction.src=enemies[action.source.index].name
     }
+    _addToUI(uistate,tlAction)
     return .none
 }
 
