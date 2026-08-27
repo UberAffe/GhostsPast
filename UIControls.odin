@@ -147,6 +147,9 @@ _getRightMostNestedIDOf::proc(uistate:^UIState,element:^UIElement)->int{
     id:= element.id
     for l in uistate.layoutIDs{
         if l==id{
+			assert(id>=0)
+			assert(l>=0)
+			assert(len((cast(^Layout)element).elementIDs)-1>=0)
             // fmt.printfln("is this ever reached? %v",id)
             //this is a layout so get the id of the last direct child
             id= (cast(^Layout)element).elementIDs[len((cast(^Layout)element).elementIDs)-1]

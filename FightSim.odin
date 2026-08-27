@@ -62,7 +62,8 @@ sortIndexableAction :: proc(f, s: indexableAction) -> int {
 	if f.priority >= s.priority do return 0
 	return -1
 }
-simulateBossFight :: proc(charStats: []FighterStats, bf: BossFight, cs: ^CombatSim) {
+simulateBossFight :: proc(charStats: []FighterStats, bf: ^BossFight) {
+    cs:= bf.sim
 	deadC := 0
 	deadE := 0
 	cCount := len(charStats)
@@ -149,9 +150,12 @@ doAction :: proc(
 	return ar, cDeaths, eDeaths
 }
 
+/**
+    Creates the bosses that will be present in the next fight and appends to
+    the list of boss fights.
+**/
 generateNextBossFight::proc(allocator:=context.allocator){
-    bf:=new(BossFight,allocator)
-    append(&state.run.bossFights, bf)
+    bf:=BossFight{}
     //given the fight number scale the difficulty
     numFights:=f32(len(state.run.bossFights))
     //min is 5*(fightcount)
@@ -184,4 +188,5 @@ generateNextBossFight::proc(allocator:=context.allocator){
         append(&bossVisuals,bi)
     }
     bf.boss=bossStats[:]
+    append(&state.run.bossFights, bf)
 }
