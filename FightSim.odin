@@ -57,10 +57,10 @@ Target :: struct {
 Boss :: FighterStats
 
 sortIndexableAction :: proc(f, s: indexableAction) -> int {
-	if f.nextUse < s.nextUse do return 1
-	if f.nextUse > s.nextUse do return -1
-	if f.priority >= s.priority do return 0
-	return -1
+	if f.nextUse < s.nextUse do return -1
+	if f.nextUse > s.nextUse do return 1
+	if f.priority > s.priority do return -1
+	return 0
 }
 simulateBossFight :: proc(charStats: []FighterStats, bf: ^BossFight) {
     cs:= bf.sim
@@ -84,12 +84,15 @@ simulateBossFight :: proc(charStats: []FighterStats, bf: ^BossFight) {
 			nextTS = nextTS + a.windup + a.recovery
 		}
 	}
+    // slice.sort_by()
+    fmt.println(orderedActions[:])
 	sort.quick_sort_proc(orderedActions[:], sortIndexableAction)
 	//now all of the possible actions should be in the correct order
 	//use the first item in the list, and save the record
 	//determine if the fight should end or continue
 	//resort the orderedActions
 	for true {
+        fmt.println(orderedActions[:])
 		ar, cD, eD := doAction(orderedActions[0], charStats, bf.boss[:])
 		append(&cs.actionSequence, ar)
 		deadC += cD
@@ -133,20 +136,20 @@ doAction :: proc(
     targets:=1
 	if nextAction.ally {
 		for &c, i in enemies {
-			if c.currentHealth > 0 {
-				c.currentHealth -= ar.action.value
+			if c.damageTaken < c.maxHealth {
+				c.damageTaken += ar.action.value
                 append(&ar.outcomes,Outcome{Target{i, false},ar.action.value})
-				if c.currentHealth <= 0 do eDeaths += 1
+				if c.damageTaken >= c.maxHealth do eDeaths += 1
                 targets-=1
                 if targets==0 do break
 			}
 		}
 	} else{
        for &c, i in chars {
-			if c.currentHealth > 0 {
-				c.currentHealth -= ar.action.value
-                append(&ar.outcomes,Outcome{Target{i, true},ar.action.value})
-				if c.currentHealth <= 0 do cDeaths += 1
+			if c.damageTaken < c.maxHealth {
+				c.damageTaken += ar.action.value
+                append(&ar.outcomes,Outcome{Target{i, false},ar.action.value})
+				if c.damageTaken >= c.maxHealth do cDeaths += 1
                 targets-=1
                 if targets==0 do break
 			}
@@ -181,7 +184,6 @@ generateNextBossFight::proc(allocator:=context.allocator){
         hp:= rand.float32_range(.6,.8)*scale
         attackCount:= int(rand.float32_range(1+numFights/3,3+numFights/3))
         bs:=FighterStats{}
-        bs.currentHealth=hp
         bs.maxHealth=hp
         bs.name=fmt.tprintf("bossman %v",i)
         bs.nextAttack=3.1+f32(i)

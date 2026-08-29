@@ -26,13 +26,14 @@ RunScreen :: enum {
 }
 
 RunState :: struct {
-	timeSteps:    f32,
-	speed:        f32,
-	screenView:   RunScreen,
-	characters:   [dynamic; 10]Character,
-	stats:        [dynamic; 10]FighterStats,
-	ghostRewards: [dynamic]GhostReward,
-	bossFights:   [dynamic]BossFight,
+	timeSteps:      f32,
+	speed:          f32,
+	screenView:     RunScreen,
+	characters:     [dynamic; 10]Character,
+	stats:          [dynamic; 10]FighterStats,
+	currentActions: [dynamic; 10]ActionRecord,
+	ghostRewards:   [dynamic]GhostReward,
+	bossFights:     [dynamic]BossFight,
 }
 
 BossFight :: struct {
@@ -75,8 +76,8 @@ init :: proc() {
 	k2.init(1280, 720, "Ghosts Past")
 	state.ui = initUI()
 	initCharacters()
-    state.run.bossFights=make([dynamic]BossFight)
-    state.run.ghostRewards=make([dynamic]GhostReward)
+	state.run.bossFights = make([dynamic]BossFight)
+	state.run.ghostRewards = make([dynamic]GhostReward)
 }
 step :: proc() -> bool {
 	if !k2.update() do return false
@@ -146,9 +147,9 @@ renderCharacterSelection :: proc() {
 	case .active:
 		if len(state.run.characters) > 0 && len(state.run.characters) < 5 {
 			state.run.screenView = .bossFight
-            for c in state.run.characters{
-                append(&state.run.stats,getCharBaseLine(c.name))
-            }
+			for c in state.run.characters {
+				append(&state.run.stats, getCharBaseLine(c.name))
+			}
 			startBossFight()
 		}
 	}
@@ -168,7 +169,7 @@ renderCharacterSelection :: proc() {
 					}
 				}
 
-			} else if len(state.run.characters)<3{
+			} else if len(state.run.characters) < 3 {
 				char.flags += {.selected}
 				append(&state.run.characters, char)
 			}
@@ -181,7 +182,7 @@ renderCharacterSelection :: proc() {
 
 renderBossPrep :: proc() {}
 renderBossFight :: proc() {
-    // fmt.printfln("rendering fight at %v",state.run.timeSteps)
+	// fmt.printfln("rendering fight at %v",state.run.timeSteps)
 	bf := state.run.bossFights[len(state.run.bossFights) - 1]
 	startUI(state.ui)
 	//draw the action feed
@@ -193,14 +194,14 @@ renderBossFight :: proc() {
 		{20, ss.y - 220},
 		{ss.x - 40, 200},
 	)
+	clear(&state.run.currentActions)
 	for action in bf.sim.actionSequence {
 		if action.startStep <= state.run.timeSteps {
+            isCurrent:= action.startStep <= state.run.timeSteps && action.endStep >= state.run.timeSteps
+            if isCurrent do append(&state.run.currentActions, action)
 			#partial switch doActionTLBox(
 				state.ui,
-				bool(
-					action.startStep <= state.run.timeSteps &&
-					action.endStep >= state.run.timeSteps,
-				),
+				isCurrent,
 				action,
 				state.run.stats[:],
 				bf.boss,
@@ -209,7 +210,8 @@ renderBossFight :: proc() {
 	}
 	endLayout(state.ui, k2.get_mouse_wheel_delta() * 8)
 	drawUI(state.ui)
-    state.run.timeSteps+=k2.get_frame_time()*state.run.speed
+	drawFighters()
+	state.run.timeSteps += k2.get_frame_time() * state.run.speed
 }
 renderBossRewards :: proc() {}
 renderHoardFight :: proc() {}
@@ -217,17 +219,25 @@ renderRunComplete :: proc() {}
 
 prepareForRun :: proc() {
 	clear(&state.run.characters)
-    clear(&state.run.bossFights)
-    clear(&state.run.ghostRewards)
+	clear(&state.run.bossFights)
+	clear(&state.run.ghostRewards)
 	state.run.screenView = .selectCharacters
 	state.run.timeSteps = 0
-	state.run.speed = 4
+	state.run.speed = 1
 }
 
-startBossFight::proc(){
-    generateNextBossFight()
-    bf:=&state.run.bossFights[len(state.run.bossFights)-1]
-    bf.sim=new(CombatSim)
-    simulateBossFight(state.run.stats[:],bf)
-    fmt.println("simulation Complete")
+startBossFight :: proc() {
+	generateNextBossFight()
+	bf := &state.run.bossFights[len(state.run.bossFights) - 1]
+	bf.sim = new(CombatSim)
+	simulateBossFight(state.run.stats[:], bf)
+	fmt.println("simulation Complete")
+}
+
+drawFighters :: proc() {
+    beginLayout(state.ui,.char343,{.right_to_left},{},{})
+    for c in state.run.stats{
+        
+    }
+    endLayout(state.ui)
 }

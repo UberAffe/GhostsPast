@@ -26,8 +26,7 @@ doActionTLBox::proc(uistate:^UIState,inProgress:bool,action:ActionRecord,chars,e
     } else{
         tlAction.src=enemies[action.source.index].name
     }
-    _addToUI(uistate,tlAction)
-    return .none
+    return _addtoUIInteract(uistate,tlAction)
 }
 
 drawActionTLBox::proc(uistate:^UIState, e: ^UIElement){

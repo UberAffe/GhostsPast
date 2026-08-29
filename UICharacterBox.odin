@@ -19,16 +19,7 @@ doCharacterBox :: proc(uistate:^UIState,char: Character) -> UIResponseType {
 	if !(.unlocked in char.flags) do cbox.hidden=true
 	cbox.name = char.name
 	cbox.fullTexName = char.full
-	_addToUI(uistate, cbox)
-	//active is checked before hot to ensure that a full frame was processed and the topmost element in that position is activated.
-	if _isActive(uistate, cbox.id) {
-		_setInactive(uistate)
-		return .active
-	} else if _isHot(uistate, cbox.id) {
-		if k2.mouse_button_went_up(.Left) do _setActive(uistate, cbox.id)
-		return .hover
-	}
-	return .none
+	return _addtoUIInteract(uistate, cbox)
 }
 
 _drawCharBox :: proc(uistate: ^UIState, element: ^UIElement) {

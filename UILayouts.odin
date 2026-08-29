@@ -6,6 +6,7 @@ LayoutType :: enum {
 	horizontal,
 	vertical,
 	grid,
+	char343,
 }
 LayoutOptions :: enum {
 	flex_X,
@@ -14,6 +15,7 @@ LayoutOptions :: enum {
 	center_Vert,
 	scroll_Horiz,
 	scroll_Vert,
+	right_to_left,
 }
 Layout :: struct {
 	using _:         UIElement,
@@ -43,7 +45,7 @@ beginLayout :: proc(
 	layout.color = {u8(layout.id) * 30, 30, 30, 100}
 	layout.draw = drawLayout
 
-	_addToUI(uistate, layout)
+	_addToUINoInteract(uistate, layout)
 	layout.usedRect = {
 		layout.rect.x + layout.outerSpacing.x,
 		layout.rect.y + layout.outerSpacing.y,
@@ -51,7 +53,7 @@ beginLayout :: proc(
 		0,
 	}
 	append(&uistate.activeLayouts, layout)
-    append(&uistate.layoutIDs,layout.id)
+	append(&uistate.layoutIDs, layout.id)
 }
 hotBelongsToLayout :: proc(uistate: ^UIState, layout: ^Layout) -> bool {
 	for e in layout.elementIDs {
@@ -79,7 +81,7 @@ drawLayout :: proc(uistate: ^UIState, element: ^UIElement) {
 		shiftBy := idealStartY - layout.usedRect.y
 		shiftY(uistate, layout, shiftBy)
 	}
-    //TODO: I still need to figure out how to remove elements that are outside of the layout range.
+	//TODO: I still need to figure out how to remove elements that are outside of the layout range.
 	if .scroll_Horiz in layout.options {
 		shiftX(uistate, layout, uistate.scrollProgress[layout.id])
 	}
@@ -154,6 +156,34 @@ _addToUILayout :: proc(layout: ^Layout, toAdd: ^UIElement) {
 			if len(layout.elementIDs) > 0 {
 				toAdd.rect.y += layout.usedRect.h
 			}
+		}
+	case .char343:
+		// create grid that fills in a column of 3, then 4, then 3
+		// the left edge, the left side of the middle third, and the left side of the right third are the three column edges
+		l := len(layout.elementIDs)
+		front := layout.rect.x
+		middle := front + layout.rect.w / 3
+		back := middle + layout.rect.w / 3
+		if .right_to_left in layout.options {
+			front, back = back, front
+		}
+		switch l {
+		case 0 ..< 3:
+			toAdd.rect.x = front
+		case 3 ..< 7:
+			toAdd.rect.x = middle
+		case:
+			toAdd.rect.x = back
+		}
+		switch l {
+		case 0, 7:
+			toAdd.rect.y = layout.rect.y + .5 * (.25 * layout.rect.h)
+		case 1, 8:
+			toAdd.rect.y = layout.rect.y + 1.5 * (.25 * layout.rect.h)
+		case 2, 9:
+			toAdd.rect.y = layout.rect.y + 2.5 * (.25 * layout.rect.h)
+		case:
+			toAdd.rect.y = layout.rect.y + f32(l - 3) * (.25 * layout.rect.h)
 		}
 	}
 	_growRect(&layout.usedRect, toAdd.rect)

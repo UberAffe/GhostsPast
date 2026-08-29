@@ -15,11 +15,11 @@ Character :: struct {
 	headshot:    string,
 }
 FighterStats :: struct {
-	name:          string,
-	maxHealth:     f32,
-	currentHealth: f32,
-	nextAttack:    f32,
-	attacks:       [dynamic; 30]Action,
+	name:        string,
+	maxHealth:   f32,
+	damageTaken: f32,
+	nextAttack:  f32,
+	attacks:     [dynamic; 30]Action,
 }
 characters := []Character {
 	{"Aara", {.unlocked}, "Storm Wing", "Aara.png", ""},
@@ -40,19 +40,19 @@ _getCharBaseline :: proc(name: string) -> FighterStats {
 	switch name {
 	case "Aara":
 		//                mhp,chp,firstattack, attacks: name,damage,targets,cd
-		return FighterStats{"Aara",12, 12, 2, {}}
+		return FighterStats{"Aara", 12, 0, 2, {Action{.TalonStrike, 3.5, 4, 3, 1, 0}}}
 	case "Alviro":
-		return FighterStats{"Alviro",10, 10, 3, {}}
+		return FighterStats{"Alviro", 10, 0, 3, {}}
 	case "Arrot":
-		return FighterStats{"Arrot",16, 16, 4.5, {}}
+		return FighterStats{"Arrot", 16, 0, 4.5, {}}
 	case "Corben":
-		return FighterStats{"Corben",14, 14, 2.5, {}}
+		return FighterStats{"Corben", 14, 0, 2.5, {}}
 	case "Cypress":
-		return FighterStats{"Cypress",16, 16, 5, {}}
+		return FighterStats{"Cypress", 16, 0, 5, {}}
 	case "Genasi_Man":
 		return FighterStats{}
 	case "Jakala":
-		return FighterStats{"Jakala",10, 10, 4, {}}
+		return FighterStats{"Jakala", 10, 0, 4, {}}
 	case "Nathan":
 		return FighterStats{}
 	case "Nepheline":
@@ -76,4 +76,18 @@ initCharacters :: proc() {
 	for a in _charHeadshotAssets {
 		charHeadshotTextures[a.name] = k2.load_texture_from_bytes(a.data)
 	}
+}
+
+doFightCharacter::proc(uistate:^UIState, char:FighterStats)-> UIResponseType{
+    uiFighter:= new(UIElement,context.temp_allocator)
+    uiFighter.draw=drawFightCharacter
+    return _addtoUIInteract(uistate, uiFighter)
+}
+
+drawFightCharacter::proc(uistate:^UIState, element:^UIElement){
+    fighter:= cast(^UIFighter)element
+}
+
+UIFighter::struct{
+    using _: UIElement,
 }

@@ -43,16 +43,7 @@ _doButtonAll :: proc(
 	button.fontSize = fontSize
 	button.textColor = textColor
 	button.font = font
-	_addToUI(uistate, button)
-	//active is checked before hot to ensure that a full frame was processed and the topmost element in that position is activated.
-	if _isActive(uistate, button.id) {
-		_setInactive(uistate)
-		return .active
-	} else if _isHot(uistate, button.id) {
-		if k2.mouse_button_went_up(.Left) do _setActive(uistate, button.id)
-		return .hover
-	}
-	return .none
+	return _addtoUIInteract(uistate, button)
 }
 _drawButton :: proc(uistate: ^UIState, element: ^UIElement) {
 	button := cast(^Button)element

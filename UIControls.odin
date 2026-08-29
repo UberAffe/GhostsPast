@@ -176,7 +176,19 @@ _growRect :: proc(o: ^k2.Rect, a: k2.Rect) {
 		o.h = a.y + a.h - o.y
 	}
 }
-_addToUI :: proc(uistate: ^UIState, toAdd: ^UIElement) {
+_addtoUIInteract :: proc(uistate: ^UIState, toAdd: ^UIElement)->UIResponseType{
+	_addToUINoInteract(uistate,toAdd)
+	//active is checked before hot to ensure that a full frame was processed and the topmost element in that position is activated.
+	if _isActive(uistate, toAdd.id) {
+		_setInactive(uistate)
+		return .active
+	} else if _isHot(uistate, toAdd.id) {
+		if k2.mouse_button_went_up(.Left) do _setActive(uistate, toAdd.id)
+		return .hover
+	}
+	return .none
+}
+_addToUINoInteract :: proc(uistate: ^UIState, toAdd: ^UIElement) {
 	layoutID := len(uistate.activeLayouts) - 1
 	//if a layout is active, use it
 	if layoutID >= 0 {
